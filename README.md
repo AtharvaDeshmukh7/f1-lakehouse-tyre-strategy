@@ -160,7 +160,6 @@ erDiagram
 | `15_openf1_silver_laps` | Lap cleaning, flags and the quality gate |
 | `16_openf1_gold_tyre_strategy` | Star schema and aggregate tables |
 | `dashboards/f1_tyre_strategy.lvdash.json` | AI/BI dashboard source: tyre stints, pit cost and lap quality |
-| `dashboards/f1_tyre_strategy.lvdash.json` | AI/BI dashboard source: tyre stints, pit cost and lap quality |
 
 ## How to run
 
