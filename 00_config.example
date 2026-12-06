@@ -1,0 +1,6 @@
+aws_access_key = "YOUR_AWS_ACCESS_KEY"
+aws_secret_key = "YOUR_AWS_SECRET_KEY"
+pg_host        = "YOUR_NEON_HOST"
+pg_database    = "YOUR_DATABASE"
+pg_user        = "YOUR_USER"
+pg_password    = "YOUR_PASSWORD"
