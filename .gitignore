@@ -1,5 +1,22 @@
+# credentials - never commit the real config
 00_config*
 !00_config.example
-*.pdf
-__pycache__/
 .env
+.env.*
+*.pem
+
+# python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+
+# notebooks and OS/IDE junk
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
+
+# documents
+*.pdf
