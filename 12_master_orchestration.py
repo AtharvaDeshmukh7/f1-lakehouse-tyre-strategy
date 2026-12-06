@@ -1,24 +1,3 @@
-# Databricks notebook source
-# /// script
-# [tool.databricks.environment]
-# environment_version = "6"
-# dependencies = [
-#   "psycopg2-binary",
-# ]
-# ///
-# MAGIC %md
-# MAGIC # 12_master_orchestration
-# MAGIC Runs the whole pipeline in order:
-# MAGIC
-# MAGIC 1. Bronze: API and S3 ingestion
-# MAGIC 2. Silver: cleaning and typing
-# MAGIC 3. Gold: aggregated tables
-# MAGIC 4. SCD Type 2: driver nationality history
-# MAGIC 5. OpenF1 tyre strategy: Bronze, Silver, Gold
-# MAGIC
-# MAGIC **Hard stop:** if a stage has a failure, the notebook raises an error and the next stage does not run.
-# MAGIC Every stage is written to the PostgreSQL run log (`pipeline_logs`).
-
 # COMMAND ----------
 
 # MAGIC %run ./00_config

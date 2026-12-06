@@ -1,23 +1,3 @@
-# Databricks notebook source
-# /// script
-# [tool.databricks.environment]
-# environment_version = "6"
-# ///
-# MAGIC %md
-# MAGIC # 16_openf1_gold_tyre_strategy
-# MAGIC Gold layer for tyre strategy.
-# MAGIC
-# MAGIC | Table | Grain |
-# MAGIC |---|---|
-# MAGIC | `fact_lap` | one row per driver, lap and race |
-# MAGIC | `dim_driver`, `dim_race`, `dim_compound` | context |
-# MAGIC | `agg_tyre_degradation` | one row per race and compound |
-# MAGIC | `agg_pit_loss` | one row per race |
-# MAGIC | `recommended_pit_window` | one row per race and dry compound |
-# MAGIC
-# MAGIC **Notes:** the slope is an observed raw proxy and is not fuel-corrected.
-# MAGIC The pit window is descriptive: it shows the stint lengths drivers actually ran.
-
 # COMMAND ----------
 
 from pyspark.sql import functions as F, Window

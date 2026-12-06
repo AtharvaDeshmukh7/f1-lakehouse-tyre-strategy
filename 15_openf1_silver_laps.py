@@ -1,14 +1,3 @@
-# Databricks notebook source
-# /// script
-# [tool.databricks.environment]
-# environment_version = "6"
-# ///
-# MAGIC %md
-# MAGIC # 15_openf1_silver_laps
-# MAGIC Builds `f1.silver.openf1_laps`: every lap gets a compound and a tyre age, and is flagged as clean or not.
-# MAGIC
-# MAGIC Self-contained: it rebuilds Silver from Bronze each run, so a session restart only needs **Run all**.
-
 # COMMAND ----------
 
 from pyspark.sql import functions as F, Window

@@ -1,15 +1,3 @@
-# Databricks notebook source
-# /// script
-# [tool.databricks.environment]
-# environment_version = "6"
-# ///
-# MAGIC %md
-# MAGIC # 14_openf1_bronze_ingestion
-# MAGIC Loads OpenF1 race sessions, then laps, stints, pit stops, drivers and race control into Bronze.
-# MAGIC
-# MAGIC Incremental: sessions that are already loaded are skipped, so re-running adds nothing.
-# MAGIC To add a season, put it in `SEASONS` and run the notebook again.
-
 # COMMAND ----------
 
 # MAGIC %run ./13_openf1_bronze_functions

@@ -1,14 +1,3 @@
-# Databricks notebook source
-# /// script
-# [tool.databricks.environment]
-# environment_version = "6"
-# ///
-# MAGIC %md
-# MAGIC # 13_openf1_bronze_functions
-# MAGIC Settings and helper functions for OpenF1 ingestion.
-# MAGIC
-# MAGIC **Definitions only.** `%run` executes every cell in a notebook, so nothing is loaded here.
-
 # COMMAND ----------
 
 import time
