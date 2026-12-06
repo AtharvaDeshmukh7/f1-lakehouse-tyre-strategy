@@ -1,0 +1,5 @@
+00_config*
+!00_config.example
+*.pdf
+__pycache__/
+.env
