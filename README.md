@@ -6,7 +6,6 @@ A Databricks pipeline that loads F1 data from two REST APIs and an S3 CSV into B
 
 > This is a learning and portfolio project. It answers one question for the 2023 season: how long did drivers run each tyre, and what does a pit stop cost? It does not recommend what a team should do in a race.
 
-![Dashboard](docs/dashboard.png)
 
 ## Architecture
 
@@ -150,7 +149,7 @@ erDiagram
 | `01_metadata_config` | Source list for the reference pipeline |
 | `02_ingestion_functions` | `ingest_entity()` |
 | `03_run_bronze_ingestion` | Runs Bronze on its own |
-| `04_Audit_looging_postgres` | `log_run()`, which writes the PostgreSQL run log |
+| `04_Audit_logging_postgres` | `log_run()`, which writes the PostgreSQL run log |
 | `05_schema_registry` | Schema drift check and classification |
 | `07_silver_transformations`, `08_run_silver_transformation` | Silver transforms and runner |
 | `09_gold_transformations`, `10_run_gold_transformation` | Gold tables and runner |
@@ -174,7 +173,7 @@ erDiagram
        status VARCHAR(20), rows_processed INTEGER, error_message TEXT
    );
    ```
-4. Add `%pip install psycopg2-binary` as the first cell of `12_master_orchestration` (or add the library to the notebook environment).
+4. Add `%pip install "psycopg[binary]"` as the first cell of `12_master_orchestration` (or add the library to the notebook environment).
 5. Import all notebooks into one workspace folder.
 6. Run `12_master_orchestration` with Run all.
 7. Run it a second time. The schema registry should say "No drift detected", and OpenF1 Bronze should add 0 rows.
