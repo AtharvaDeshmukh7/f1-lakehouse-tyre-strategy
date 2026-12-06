@@ -1,0 +1,559 @@
+{
+  "datasets": [
+    {
+      "name": "07a8da2f",
+      "displayName": "pit_window",
+      "queryLines": [
+        "SELECT circuit_short_name, compound, stints_observed,\r\n",
+        "       stint_p25, stint_median, stint_p75,\r\n",
+        "       degradation_sec_per_lap, median_pit_loss_sec, confidence\r\n",
+        "FROM f1.gold.recommended_pit_window"
+      ]
+    },
+    {
+      "name": "c45b38cd",
+      "displayName": "pit_loss",
+      "queryLines": [
+        "SELECT circuit_short_name, median_pit_loss_sec, stops_measured\r\n",
+        "FROM f1.gold.agg_pit_loss"
+      ]
+    },
+    {
+      "name": "7da32ffc",
+      "displayName": "load_health",
+      "queryLines": [
+        "SELECT endpoint, status, COUNT(*) AS sessions, SUM(rows) AS rows_loaded\r\n",
+        "FROM f1.bronze.openf1_load_log\r\n",
+        "GROUP BY endpoint, status"
+      ]
+    },
+    {
+      "name": "f519e9e5",
+      "displayName": "lap_quality",
+      "queryLines": [
+        "SELECT CASE WHEN is_neutralised THEN 'Safety car / VSC / red flag'\r\n",
+        "            WHEN is_clean_lap   THEN 'Clean racing lap'\r\n",
+        "            ELSE 'Other excluded lap' END AS lap_type,\r\n",
+        "       COUNT(*) AS laps\r\n",
+        "FROM f1.silver.openf1_laps\r\n",
+        "GROUP BY 1"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "c52afc84",
+      "displayName": "Strategy",
+      "layout": [
+        {
+          "widget": {
+            "name": "836bc835",
+            "queries": [
+              {
+                "name": "dashboards/01f1ef476cb012b8a95b1f09dcf824a2/datasets/01f1ef480aac1a8a819093a58fb8302e_circuit_short_name",
+                "query": {
+                  "datasetName": "07a8da2f",
+                  "fields": [
+                    {
+                      "name": "circuit_short_name",
+                      "expression": "`circuit_short_name`"
+                    },
+                    {
+                      "name": "circuit_short_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ef476cb012b8a95b1f09dcf824a2/datasets/01f1ef4838c61d7994266c7c2d8c83bb_circuit_short_name",
+                "query": {
+                  "datasetName": "c45b38cd",
+                  "fields": [
+                    {
+                      "name": "circuit_short_name",
+                      "expression": "`circuit_short_name`"
+                    },
+                    {
+                      "name": "circuit_short_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "circuit_short_name",
+                    "queryName": "dashboards/01f1ef476cb012b8a95b1f09dcf824a2/datasets/01f1ef480aac1a8a819093a58fb8302e_circuit_short_name"
+                  },
+                  {
+                    "fieldName": "circuit_short_name",
+                    "queryName": "dashboards/01f1ef476cb012b8a95b1f09dcf824a2/datasets/01f1ef4838c61d7994266c7c2d8c83bb_circuit_short_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "3b5605b9",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c45b38cd",
+                  "fields": [
+                    {
+                      "name": "circuit_short_name",
+                      "expression": "`circuit_short_name`"
+                    },
+                    {
+                      "name": "avg(median_pit_loss_sec)",
+                      "expression": "AVG(`median_pit_loss_sec`)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "AVG(`median_pit_loss_sec`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Pit stop cost by circuit"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "circuit_short_name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "avg(median_pit_loss_sec)"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(median_pit_loss_sec)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "filterSources": {
+              "mode": "EXCLUDE",
+              "global": {
+                "all": true
+              },
+              "page": {
+                "all": true
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 1,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "median_pit_stop_cost",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c45b38cd",
+                  "fields": [
+                    {
+                      "name": "median(median_pit_loss_sec)",
+                      "expression": "MEDIAN(`median_pit_loss_sec`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Median pit stop cost (s)"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "median(median_pit_loss_sec)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "stint_length_by_compound",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "07a8da2f",
+                  "fields": [
+                    {
+                      "name": "compound",
+                      "expression": "`compound`"
+                    },
+                    {
+                      "name": "median(stint_p25)",
+                      "expression": "MEDIAN(`stint_p25`)"
+                    },
+                    {
+                      "name": "median(stint_median)",
+                      "expression": "MEDIAN(`stint_median`)"
+                    },
+                    {
+                      "name": "median(stint_p75)",
+                      "expression": "MEDIAN(`stint_p75`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Stint length drivers actually ran (laps)"
+              },
+              "version": 3,
+              "mark": {
+                "layout": "group"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "compound",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "median(stint_p25)",
+                      "displayName": "P25"
+                    },
+                    {
+                      "fieldName": "median(stint_median)",
+                      "displayName": "Median"
+                    },
+                    {
+                      "fieldName": "median(stint_p75)",
+                      "displayName": "P75"
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 5,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "pit_window_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "07a8da2f",
+                  "fields": [
+                    {
+                      "name": "compound",
+                      "expression": "`compound`"
+                    },
+                    {
+                      "name": "stints_observed",
+                      "expression": "`stints_observed`"
+                    },
+                    {
+                      "name": "stint_p25",
+                      "expression": "`stint_p25`"
+                    },
+                    {
+                      "name": "stint_median",
+                      "expression": "`stint_median`"
+                    },
+                    {
+                      "name": "stint_p75",
+                      "expression": "`stint_p75`"
+                    },
+                    {
+                      "name": "degradation_sec_per_lap",
+                      "expression": "`degradation_sec_per_lap`"
+                    },
+                    {
+                      "name": "confidence",
+                      "expression": "`confidence`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Pit window detail"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "compound"
+                  },
+                  {
+                    "fieldName": "stints_observed"
+                  },
+                  {
+                    "fieldName": "stint_p25"
+                  },
+                  {
+                    "fieldName": "stint_median"
+                  },
+                  {
+                    "fieldName": "stint_p75"
+                  },
+                  {
+                    "fieldName": "degradation_sec_per_lap"
+                  },
+                  {
+                    "fieldName": "confidence"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "eb455acb",
+      "displayName": "Pipeline health",
+      "layout": [
+        {
+          "widget": {
+            "name": "load_health_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7da32ffc",
+                  "fields": [
+                    {
+                      "name": "endpoint",
+                      "expression": "`endpoint`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "sessions",
+                      "expression": "`sessions`"
+                    },
+                    {
+                      "name": "rows_loaded",
+                      "expression": "`rows_loaded`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Load sessions"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "endpoint"
+                  },
+                  {
+                    "fieldName": "status"
+                  },
+                  {
+                    "fieldName": "sessions"
+                  },
+                  {
+                    "fieldName": "rows_loaded"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 7,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "lap_quality_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f519e9e5",
+                  "fields": [
+                    {
+                      "name": "lap_type",
+                      "expression": "`lap_type`"
+                    },
+                    {
+                      "name": "sum(laps)",
+                      "expression": "SUM(`laps`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Lap quality"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "lap_type",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(laps)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 0,
+            "width": 5,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "source_note",
+            "spec": {
+              "version": 1,
+              "widgetType": "text",
+              "encodings": {
+                "text": {
+                  "fields": [],
+                  "lines": [
+                    "Source: Delta load log. Row counts per run are also in the PostgreSQL run log."
+                  ]
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
